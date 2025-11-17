@@ -1,0 +1,75 @@
+<header th:fragment="header"  xmlns:th="http://www.thymeleaf.org">
+    <div class="container-hero">
+        <div class="container hero">
+            <div class="customer-support">
+                <i class="fa-solid fa-headset"></i>
+                <div class="content-customer-support">
+                    <span class="text">Soporte al cliente</span>
+                    <span class="number">123-456-7890</span>
+                </div>
+            </div>
+
+            <div class="container-logo">
+                <i class="fa-solid fa-mug-hot"></i>
+                <h1 class="logo"><a href="/" th:href="@{/}">BloomCoffe</a></h1>
+                <p class="slogan">Un K-BLOOM de SABORES</p>
+            </div>
+
+            <div class="container-user">
+                <a th:href="@{/login}" class="user-link" aria-label="Iniciar sesión">
+  <i class="fa-solid fa-user"></i>
+</a>
+
+                <!-- CARRITO (siempre visible) - Redirige a /carrito -->
+                <a th:href="@{/carrito}" class="cart-wrapper" id="cart-wrapper" style="text-decoration: none; color: inherit;">                    <i class="fa-solid fa-basket-shopping" id="cart-icon"></i>
+                    <div class="content-shopping-cart">
+                        <span class="text">Carrito</span>
+                        <span class="number cart-count"
+                              th:text="'(' + (${cantidadCarrito != null ? cantidadCarrito : 0}) + ')'">
+            (0)
+        </span>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container-navbar  ">
+        <nav class="navbar container navbar-expand-lg ">
+            <i class="fa-solid fa-bars"></i>
+
+
+            <ul class="menu navbar-nav me-auto">
+                <li class="nav-item"><a class="nav-link" th:href="@{/}">Home</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/productos}">Productos</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/nosotros}">Nosotros</a></li>
+                <li class="nav-item"><a class="nav-link" th:href="@{/contacto}">Contacto</a></li>
+            </ul>
+            <!-- Usuario con sesión -->
+            <ul class="navbar-nav">
+                <li class="nav-item dropdown" th:if="${session.clienteId != null}">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-user"></i> <span th:text="${session.clienteNombre}">Usuario</span>
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" th:href="@{/pedidos/mis-pedidos}">
+                            <i class="fas fa-box"></i> Mis Pedidos
+                        </a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" th:href="@{/auth/logout}">
+                            <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                        </a></li>
+                    </ul>
+                </li>
+
+                <!-- Login (cuando no hay sesión) -->
+                <li class="nav-item" th:unless="${session.clienteId != null}">
+                    <a class="nav-link" th:href="@{/auth/login}">
+                        <i class="fas fa-sign-in-alt"></i> Iniciar Sesión
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        
+    </div>
+</header>

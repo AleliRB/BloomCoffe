@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+   <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Productos - Ecommerce</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .success-animation {
+            animation: scaleIn 0.5s ease-in-out;
+        }
+        @keyframes scaleIn {
+            0% { transform: scale(0); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .order-card {
+            border-left: 4px solid #28a745;
+        }
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #dee2e6;
+        }
+        .timeline-item {
+            position: relative;
+            padding-bottom: 20px;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -26px;
+            top: 5px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #28a745;
+            border: 3px solid white;
+            box-shadow: 0 0 0 2px #28a745;
+        }
+    </style>
+</head>
+    <!-- Incluir Header -->
+<div th:replace="fragments/header :: header"></div>
+<body class="bg-light">
+
+    <div class="container mt-5 mb-5">
+        <!-- Animación de Éxito -->
+        <div class="text-center mb-5 success-animation">
+            <div class="mb-4">
+                <i class="fas fa-check-circle text-success" style="font-size: 8rem;"></i>
+            </div>
+            <h1 class="display-4 text-success mb-3">¡Pedido Confirmado!</h1>
+            <p class="lead text-muted">Tu pedido ha sido recibido y está siendo procesado</p>
+        </div>
+
+        <div class="row">
+            <!-- Información del Pedido -->
+            <div class="col-lg-8 mx-auto">
+                <!-- Número de Pedido -->
+                <div class="card shadow-sm order-card mb-4">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <div class="col-md-8">
+                                <h5 class="mb-2">Número de Pedido</h5>
+                                <h2 class="mb-0" style= "color:black">
+                                    #<span th:text="${pedido.idPedido}" style= "color:black">00001</span>
+                                </h2>
+                            </div>
+                            <div class="col-md-4 text-md-end">
+                                <span class="badge bg-success p-3 fs-6">
+                                    <i class="fas fa-clock"></i> <span th:text="${pedido.estado}">PENDIENTE</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Detalles del Pedido -->
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header text-white" style="background-color: #7ac78e; border-color: #7ac78e; color: white;">
+                        <h5 class="mb-0"><i class="fas fa-box" style="background-color: #7ac78e; border-color: #7ac78e; color: white;"></i> Detalles del Pedido</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <p class="mb-1 text-muted"><i class="fas fa-calendar"></i> Fecha del Pedido:</p>
+                                <p class="fw-bold" th:text="${#dates.format(pedido.fechaPedido, 'dd/MM/yyyy HH:mm')}">01/01/2024 10:00</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p class="mb-1 text-muted"><i class="fas fa-truck"></i> Tipo de Entrega:</p>
+                                <p class="fw-bold" th:text="${pedido.tipo_entrega}">DOMICILIO</p>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <p class="mb-1 text-muted"><i class="fas fa-map-marker-alt"></i> Dirección de Entrega:</p>
+                            <p class="fw-bold" th:text="${pedido.direccion_entrega}">Dirección de entrega</p>
+                        </div>
+
+                        <div>
+                            <p class="mb-1 text-muted"><i class="fas fa-user"></i> Cliente:</p>
+                            <p class="fw-bold" th:text="${pedido.cliente.nombres + ' ' + pedido.cliente.apellidos}">Cliente</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Productos del Pedido -->
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-dark text-white">
+                        <h5 class="mb-0"><i class="fas fa-shopping-cart"></i> Productos</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Producto</th>
+                                        <th class="text-center">Cantidad</th>
+                                        <th class="text-end">Precio Unit.</th>
+                                        <th class="text-end">Subtotal</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="detalle : ${detalles}">
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <img th:src="${detalle.producto.imagen_url}" 
+                                                     class="rounded me-3" 
+                                                     style="width: 60px; height: 60px; object-fit: cover;"
+                                                     th:alt="${detalle.producto.nombre}">
+                                                <span th:text="${detalle.producto.nombre}">Producto</span>
+                                            </div>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="badge bg-secondary" th:text="${detalle.cantidad}">1</span>
+                                        </td>
+                                        <td class="text-end">
+                                            S/. <span th:text="${#numbers.formatDecimal(detalle.precio_unitario, 1, 2)}">0.00</span>
+                                        </td>
+                                        <td class="text-end fw-bold">
+                                            S/. <span th:text="${#numbers.formatDecimal(detalle.subtotal, 1, 2)}">0.00</span>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                                <tfoot>
+                                    <tr class="table-light">
+                                        <td colspan="3" class="text-end fw-bold">TOTAL:</td>
+                                        <td class="text-end">
+                                            <h4 class="text-success mb-0">
+                                                S/. <span th:text="${#numbers.formatDecimal(pedido.total, 1, 2)}">0.00</span>
+                                            </h4>
+                                        </td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Timeline de Seguimiento -->
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0"><i class="fas fa-route"></i> Seguimiento del Pedido</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="timeline">
+                            <div class="timeline-item">
+                                <strong>Pedido Recibido</strong>
+                                <p class="text-muted small mb-0" th:text="${#dates.format(pedido.fechaPedido, 'dd/MM/yyyy HH:mm')}">Fecha</p>
+                            </div>
+                            <div class="timeline-item" style="opacity: 0.5;">
+                                <strong>En Preparación</strong>
+                                <p class="text-muted small mb-0">Pendiente</p>
+                            </div>
+                            <div class="timeline-item" style="opacity: 0.5;">
+                                <strong>En Camino</strong>
+                                <p class="text-muted small mb-0">Pendiente</p>
+                            </div>
+                            <div class="timeline-item" style="opacity: 0.5;">
+                                <strong>Entregado</strong>
+                                <p class="text-muted small mb-0">Pendiente</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Información Adicional -->
+                <div class="card shadow-sm mb-4 border-warning">
+                    <div class="card-body">
+                        <h5 class="text-warning mb-3">
+                            <i class="fas fa-info-circle"></i> Información Importante
+                        </h5>
+                        <ul class="mb-0">
+                            <li>Recibirás un correo de confirmación en <strong th:text="${session.clienteEmail}">tu email</strong></li>
+                            <li>El pedido será procesado en las próximas 24 horas</li>
+                            <li>Puedes hacer seguimiento en la sección "Mis Pedidos"</li>
+                            <li>Para cualquier consulta, contáctanos al: <strong>(01) 123-4567</strong></li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Botones de Acción -->
+                <div class="d-flex gap-2 flex-wrap">
+                    <a th:href="@{/productos}" class="btn btn-primary flex-fill">
+                        <i class="fas fa-shopping-bag"></i> Seguir Comprando
+                    </a>
+                    <a th:href="@{/pedidos/mis-pedidos}" class="btn btn-outline-primary flex-fill">
+                        <i class="fas fa-box"></i> Ver Mis Pedidos
+                    </a>
+                    <button onclick="window.print()" class="btn btn-outline-secondary flex-fill">
+                        <i class="fas fa-print"></i> Imprimir
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+<!-- Incluir Footer -->
+<div th:replace="fragments/footer :: footer"></div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Confetti animation (opcional)
+        setTimeout(() => {
+            console.log('¡Pedido confirmado exitosamente!');
+        }, 500);
+    </script>
+</body>
+</html>

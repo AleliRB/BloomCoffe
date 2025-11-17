@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Productos - Ecommerce</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+<!-- Incluir Header -->
+<div th:replace="fragments/header :: header"></div>
+
+<!-- Incluir Modales -->
+<div th:replace="fragments/modals :: modals"></div>
+
+<main class="main-content">
+    <section class="banner-carousel">
+        <div class="carousel-container">
+            <!-- Slide 1 -->
+            <div class="carousel-slide active">
+                <div class="slide-background" th:style="'background-image: url(\'' + @{/imagenes/carrusel1.png} + '\');'"></div>
+                <div class="content-banner">
+                    <p>Todo Aquí</p>
+                    <h2>100% Natural <br />El Café Perfecto</h2>
+                    <a href="/productos" th:href="@{/productos}">Comprar ahora</a>
+                </div>
+            </div>
+            
+            <!-- Slide 2 -->
+            <div class="carousel-slide">
+                <div class="slide-background" th:style="'background-image: url(\'' + @{/imagenes/carrusel2.png} + '\');'"></div>
+                <div class="content-banner">
+                    <p>Experiencias Únicas</p>
+                    <h2>Sabores <br />Extraordinarios</h2>
+                    <a href="/nosotros" th:href="@{/nosotros}">Nosotros</a>
+                </div>
+            </div>
+            
+            <!-- Slide 3 -->
+            <div class="carousel-slide">
+                <div class="slide-background" th:style="'background-image: url(\'' + @{/imagenes/carrusel3.png} + '\');'"></div>
+                <div class="content-banner">
+                    <p>Calidad Premium</p>
+                    <h2>Los Mejores <br />Postres Para Ti </h2>
+                    <a href="/productos" th:href="@{/productos}">Ver productos</a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Controles de navegación -->
+        <div class="carousel-controls">
+            <button class="carousel-btn prev-btn">
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <button class="carousel-btn next-btn">
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
+        </div>
+        
+        <!-- Indicadores -->
+        <div class="carousel-indicators">
+            <span class="indicator active" data-slide="0"></span>
+            <span class="indicator" data-slide="1"></span>
+            <span class="indicator" data-slide="2"></span>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="container section-padding">
+        <div class="container-features">
+            <div class="card-feature">
+                <i class="fa-solid fa-truck"></i>
+                <div class="feature-content">
+                    <span>Envío Gratuito</span>
+                    <p>En pedidos mayores a S/150</p>
+                </div>
+            </div>
+            <div class="card-feature">
+                <i class="fa-solid fa-rotate-left"></i>
+                <div class="feature-content">
+                    <span>Devoluciones</span>
+                    <p>30 días para cambios</p>
+                </div>
+            </div>
+            <div class="card-feature">
+                <i class="fa-solid fa-shield-check"></i>
+                <div class="feature-content">
+                    <span>100% Natural</span>
+                    <p>Café orgánico certificado</p>
+                </div>
+            </div>
+            <div class="card-feature">
+                <i class="fa-solid fa-headset"></i>
+                <div class="feature-content">
+                    <span>Soporte 24/7</span>
+                    <p>Atención personalizada</p>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- Incluir Mejores Productos -->
+    <div th:replace="fragments/bestproduct :: bestproduct"></div>
+  
+    <!-- GALLERY SIN EFECTOS HOVER -->
+    <section class="gallery">
+        <img
+                th:src="@{imagenes/gallery1.jpg}"
+                alt="Gallery Img1"
+                class="gallery-img-1 static-image"
+        /><img
+            th:src="@{imagenes/gallery2.jpg}"
+            alt="Gallery Img2"
+            class="gallery-img-2 static-image"
+    /><img
+            th:src="@{imagenes/gallery3.jpg}"
+            alt="Gallery Img3"
+            class="gallery-img-3 static-image"
+    /><img
+            th:src="@{imagenes/gallery4.jpg}"
+            alt="Gallery Img4"
+            class="gallery-img-4 static-image"
+    /><img
+            th:src="@{imagenes/gallery5.jpg}"
+            alt="Gallery Img5"
+            class="gallery-img-5 static-image"
+    />
+    </section>
+
+    <section class="container blogs section-padding">
+        <h1 class="heading-1">Últimos Blogs</h1>
+
+        <div class="container-blogs">
+            <div class="card-blog">
+                <div class="container-img">
+                    <img th:src="@{imagenes/blog-1.jpg}" alt="Imagen Blog 1" />
+                    <div class="button-group-blog">
+								<span>
+									<i class="fa-solid fa-magnifying-glass"></i>
+								</span>
+                        <span>
+									<i class="fa-solid fa-link"></i>
+								</span>
+                    </div>
+                </div>
+                <div class="content-blog">
+                    <h3>Los Secretos del Café Perfecto</h3>
+                    <span>29 OCTUBRE 2024</span>
+                    <p>
+                        Descubre los secretos detrás de la preparación del café perfecto. Desde la selección de granos hasta los métodos de extracción que transforman cada taza en una experiencia única.
+                    </p>
+                    <div class="btn-read-more">Leer más</div>
+                </div>
+            </div>
+            <div class="card-blog">
+                <div class="container-img">
+                    <img th:src="@{imagenes/blog-2.jpg}" alt="Imagen Blog 2" />
+                    <div class="button-group-blog">
+								<span>
+									<i class="fa-solid fa-magnifying-glass"></i>
+								</span>
+                        <span>
+									<i class="fa-solid fa-link"></i>
+								</span>
+                    </div>
+                </div>
+                <div class="content-blog">
+                    <h3>Origen y Tradición Cafetera</h3>
+                    <span>25 OCTUBRE 2024</span>
+                    <p>
+                        Un viaje por las mejores regiones cafeteras del mundo. Conoce las tradiciones ancestrales que han perfeccionado el arte del cultivo y tostado del café.
+                    </p>
+                    <div class="btn-read-more">Leer más</div>
+                </div>
+            </div>
+            <div class="card-blog">
+                <div class="container-img">
+                    <img th:src="@{imagenes/blog-3.jpg}" alt="Imagen Blog 3" />
+                    <div class="button-group-blog">
+								<span>
+									<i class="fa-solid fa-magnifying-glass"></i>
+								</span>
+                        <span>
+									<i class="fa-solid fa-link"></i>
+								</span>
+                    </div>
+                </div>
+                <div class="content-blog">
+                    <h3>Maridajes Perfectos</h3>
+                    <span>20 OCTUBRE 2024</span>
+                    <p>
+                        Aprende a combinar nuestros cafés con deliciosos postres y snacks. Descubre combinaciones que elevarán tu experiencia gastronómica a otro nivel.
+                    </p>
+                    <div class="btn-read-more">Leer más</div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<!-- Incluir Footer -->
+<div th:replace="fragments/footer :: footer"></div>
+<script src="js/script.js"></script>
+</body>
+</html>

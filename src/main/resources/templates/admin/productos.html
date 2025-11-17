@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Admin - BloomCoffe</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --admin-primary: #7ac78e;
+            --admin-dark: #151515;
+            --admin-light: #f9f5f0;
+        }
+
+        body {
+            background-color: var(--admin-light);
+        }
+
+        /* NAVBAR ADMIN */
+        .admin-navbar {
+            background: linear-gradient(135deg, var(--admin-primary), #5a9b6b);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 1rem 0;
+        }
+
+        .admin-navbar .navbar-brand {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: white !important;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .admin-navbar .btn-outline-light {
+            border: 2px solid white;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .admin-navbar .btn-outline-light:hover {
+            background-color: white;
+            color: var(--admin-primary);
+            transform: translateY(-2px);
+        }
+
+        .admin-navbar .btn-danger {
+            background-color: #ff4757;
+            border: none;
+            font-weight: 600;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            background-color: white;
+            border-radius: 10px;
+            padding: 2rem 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 20px;
+        }
+
+        .sidebar h5 {
+            color: var(--admin-dark);
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .sidebar .nav-link {
+            color: #666;
+            padding: 0.8rem 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .sidebar .nav-link:hover {
+            background-color: rgba(122, 199, 142, 0.1);
+            color: var(--admin-primary);
+            transform: translateX(5px);
+        }
+
+        .sidebar .nav-link.active {
+            background-color: var(--admin-primary);
+            color: white;
+        }
+
+        .sidebar .nav-link i {
+            width: 20px;
+            margin-right: 0.5rem;
+        }
+
+        /* HEADER CONTENT */
+        .content-header {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 2rem;
+        }
+
+        .content-header h2 {
+            color: var(--admin-dark);
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .btn-add-product {
+            background: linear-gradient(135deg, var(--admin-primary), #5a9b6b);
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 0.8rem 2rem;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-add-product:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(122, 199, 142, 0.3);
+            color: white;
+        }
+
+        /* CARDS DE ESTADÍSTICAS */
+        .stats-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            border-left: 4px solid var(--admin-primary);
+        }
+
+        .stats-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .stats-card h3 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .stats-card p {
+            margin: 0;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .stats-card.primary { border-left-color: #667eea; }
+        .stats-card.success { border-left-color: #28a745; }
+        .stats-card.warning { border-left-color: #ffc107; }
+        .stats-card.info { border-left-color: #17a2b8; }
+
+        /* TABLA DE PRODUCTOS */
+        .products-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        .products-card .card-body {
+            padding: 2rem;
+        }
+
+        .table {
+            margin: 0;
+        }
+
+        .table thead {
+            background: linear-gradient(135deg, var(--admin-primary), #5a9b6b);
+            color: white;
+        }
+
+        .table thead th {
+            border: none;
+            padding: 1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+
+        .table tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        .table tbody tr:hover {
+            background-color: rgba(122, 199, 142, 0.05);
+            transform: scale(1.01);
+        }
+
+        .table tbody td {
+            padding: 1rem;
+            vertical-align: middle;
+        }
+
+        .product-img-table {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .badge {
+            padding: 0.5rem 1rem;
+            font-weight: 600;
+            border-radius: 20px;
+        }
+
+        /* BOTONES DE ACCIÓN */
+        .btn-action {
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+
+        .btn-warning {
+            background-color: #ffc107;
+            border-color: #ffc107;
+            color: var(--admin-dark);
+        }
+
+        .btn-danger {
+            background-color: #ff4757;
+            border-color: #ff4757;
+        }
+
+        /* MODALES */
+        .modal-header {
+            border-radius: 10px 10px 0 0;
+            color: white;
+            border: none;
+        }
+
+        .modal-header.bg-success {
+            background: linear-gradient(135deg, var(--admin-primary), #5a9b6b) !important;
+        }
+
+        .modal-header.bg-warning {
+            background: linear-gradient(135deg, #ffc107, #ff9800) !important;
+        }
+
+        .modal-content {
+            border-radius: 10px;
+            border: none;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--admin-dark);
+        }
+
+        .form-control, .form-select {
+            border: 2px solid #e1e1e1;
+            border-radius: 8px;
+            padding: 0.8rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--admin-primary);
+            box-shadow: 0 0 0 0.2rem rgba(122, 199, 142, 0.25);
+        }
+
+        /* ALERTAS */
+        .alert {
+            border-radius: 10px;
+            border: none;
+            padding: 1rem 1.5rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .sidebar {
+                margin-bottom: 2rem;
+            }
+
+            .table {
+                font-size: 0.85rem;
+            }
+
+            .product-img-table {
+                width: 40px;
+                height: 40px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- NAVBAR ADMIN -->
+    <nav class="navbar admin-navbar">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-coffee"></i> BloomCoffe Admin
+            </a>
+            <div class="d-flex align-items-center gap-3">
+                <span class="text-white fw-bold">
+                    <i class="fas fa-user-circle"></i> 
+                    <span th:text="${session.clienteNombre}">Admin</span>
+                </span>
+                <a th:href="@{/}" class="btn btn-outline-light btn-sm">
+                    <i class="fas fa-home"></i> Ver Tienda
+                </a>
+                <a th:href="@{/auth/logout}" class="btn btn-danger btn-sm">
+                    <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-4">
+        <div class="row">
+            <!-- SIDEBAR -->
+            <div class="col-md-2">
+                <div class="sidebar">
+                    <h5><i class="fas fa-bars"></i> Menú</h5>
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link active" th:href="@{/admin/productos}">
+                                <i class="fas fa-box"></i> Productos
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">
+                                <i class="fas fa-tags"></i> Categorías
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">
+                                <i class="fas fa-shopping-cart"></i> Pedidos
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">
+                                <i class="fas fa-users"></i> Clientes
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#">
+                                <i class="fas fa-chart-line"></i> Reportes
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- CONTENIDO PRINCIPAL -->
+            <div class="col-md-10">
+                <!-- HEADER -->
+                <div class="content-header d-flex justify-content-between align-items-center">
+                    <h2><i class="fas fa-box"></i> Gestión de Productos</h2>
+                    <button class="btn btn-add-product" data-bs-toggle="modal" data-bs-target="#modalAgregar">
+                        <i class="fas fa-plus"></i> Nuevo Producto
+                    </button>
+                </div>
+
+                <!-- MENSAJES -->
+                <div th:if="${success}" class="alert alert-success alert-dismissible fade show">
+                    <i class="fas fa-check-circle"></i> <span th:text="${success}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                
+                <div th:if="${error}" class="alert alert-danger alert-dismissible fade show">
+                    <i class="fas fa-exclamation-circle"></i> <span th:text="${error}"></span>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+
+                <!-- ESTADÍSTICAS -->
+                <div class="row mb-4">
+                    <div class="col-md-3 mb-3">
+                        <div class="stats-card primary">
+                            <h3 th:text="${#lists.size(productos)}">0</h3>
+                            <p><i class="fas fa-box"></i> Total Productos</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="stats-card success">
+                            <h3 th:text="${#lists.size(categorias)}">0</h3>
+                            <p><i class="fas fa-tags"></i> Categorías</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="stats-card warning">
+                            <h3>0</h3>
+                            <p><i class="fas fa-exclamation-triangle"></i> Stock Bajo</p>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="stats-card info">
+                            <h3>0</h3>
+                            <p><i class="fas fa-shopping-bag"></i> Pedidos Hoy</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TABLA DE PRODUCTOS -->
+                <div class="products-card">
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Imagen</th>
+                                        <th>Nombre</th>
+                                        <th>Categoría</th>
+                                        <th>Precio</th>
+                                        <th>Stock</th>
+                                        <th>Estado</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr th:each="producto : ${productos}">
+                                        <td><strong th:text="${producto.idProducto}">1</strong></td>
+                                        <td>
+                                            <img th:src="${producto.imagenUrl}" 
+                                                 class="product-img-table"
+                                                 th:alt="${producto.nombre}">
+                                        </td>
+                                        <td>
+                                            <strong th:text="${producto.nombre}">Producto</strong>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-primary" th:text="${producto.nombreCategoria}">Categoría</span>
+                                        </td>
+                                        <td>
+                                            <strong>S/. <span th:text="${#numbers.formatDecimal(producto.precio, 1, 2)}">0.00</span></strong>
+                                        </td>
+                                        <td>
+                                            <span class="badge" 
+                                                  th:classappend="${producto.stock > 10 ? 'bg-success' : (producto.stock > 0 ? 'bg-warning text-dark' : 'bg-danger')}"
+                                                  th:text="${producto.stock}">0</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge" 
+                                                  th:classappend="${producto.disponible ? 'bg-success' : 'bg-secondary'}"
+                                                  th:text="${producto.disponible ? 'Disponible' : 'No disponible'}">Estado</span>
+                                        </td>
+                                        <td>
+                                            <div class="btn-group btn-group-sm">
+                                                <button class="btn btn-warning btn-action" 
+                                                        data-bs-toggle="modal" 
+                                                        th:data-bs-target="'#modalEditar' + ${producto.idProducto}">
+                                                    <i class="fas fa-edit"></i>
+                                                </button>
+                                                <form th:action="@{/admin/productos/eliminar/{id}(id=${producto.idProducto})}" 
+                                                      method="post" 
+                                                      style="display: inline;"
+                                                      onsubmit="return confirm('¿Estás seguro de eliminar este producto?')">
+                                                    <button type="submit" class="btn btn-danger btn-sm btn-action">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL AGREGAR PRODUCTO -->
+    <div class="modal fade" id="modalAgregar" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-success">
+                    <h5 class="modal-title"><i class="fas fa-plus"></i> Nuevo Producto</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <form th:action="@{/admin/productos/crear}" method="post">
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Nombre *</label>
+                                <input type="text" class="form-control" name="nombre" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Categoría *</label>
+                                <select class="form-select" name="idCategoria" required>
+                                    <option value="">Seleccionar...</option>
+                                    <option th:each="cat : ${categorias}" 
+                                            th:value="${cat.idCategoria}" 
+                                            th:text="${cat.nombre}">Categoría</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Descripción *</label>
+                            <textarea class="form-control" name="descripcion" rows="3" required></textarea>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Precio (S/.) *</label>
+                                <input type="number" step="0.01" class="form-control" name="precio" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Stock *</label>
+                                <input type="number" class="form-control" name="stock" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Disponible</label>
+                                <select class="form-select" name="disponible">
+                                    <option value="true">Sí</option>
+                                    <option value="false">No</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">URL de Imagen</label>
+                            <input type="text" class="form-control" name="imagenUrl" 
+                                   placeholder="imagenes/producto.jpg">
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                        <button type="submit" class="btn btn-add-product">
+                            <i class="fas fa-save"></i> Guardar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODALES DE EDITAR (uno por cada producto) -->
+    <div th:each="producto : ${productos}">
+        <div class="modal fade" th:id="'modalEditar' + ${producto.idProducto}" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header bg-warning">
+                        <h5 class="modal-title"><i class="fas fa-edit"></i> Editar Producto</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <form th:action="@{/admin/productos/editar/{id}(id=${producto.idProducto})}" method="post">
+                        <div class="modal-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Nombre *</label>
+                                    <input type="text" class="form-control" name="nombre" th:value="${producto.nombre}" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Categoría *</label>
+                                    <select class="form-select" name="idCategoria" required>
+                                        <option th:each="cat : ${categorias}"
+                                                th:value="${cat.idCategoria}"
+                                                th:text="${cat.nombre}"
+                                                th:selected="${cat.nombre == producto.nombreCategoria}">Categoría</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">Descripción *</label>
+                                <textarea class="form-control" name="descripcion" rows="3" required th:text="${producto.descripcion}"></textarea>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">Precio (S/.) *</label>
+                                    <input type="number" step="0.01" class="form-control" name="precio" th:value="${producto.precio}" required>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">Stock *</label>
+                                    <input type="number" class="form-control" name="stock" th:value="${producto.stock}" required>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <label class="form-label">Disponible</label>
+                                    <select class="form-select" name="disponible">
+                                        <option value="true" th:selected="${producto.disponible}">Sí</option>
+                                        <option value="false" th:selected="${!producto.disponible}">No</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label">URL de Imagen</label>
+                                <input type="text" class="form-control" name="imagenUrl" th:value="${producto.imagenUrl}">
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-warning" style="color: var(--admin-dark);">
+                                <i class="fas fa-save"></i> Actualizar
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

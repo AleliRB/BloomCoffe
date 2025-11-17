@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Carrito - Ecommerce</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .cart-item-card {
+            transition: all 0.3s ease;
+            border-left: 4px solid #3f9e19ff;
+        }
+        .cart-item-card:hover {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .product-img-cart {
+            width: 120px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        .quantity-control {
+            width: 120px;
+        }
+        .summary-card {
+            position: sticky;
+            top: 20px;
+        }
+        .empty-cart-icon {
+            font-size: 5rem;
+            color: #dee2e6;
+        }
+    </style>
+</head>
+<body class="bg-light">
+<!-- Incluir Header -->
+<div th:replace="fragments/header :: header"></div>
+
+<div class="container mt-4 mb-5">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="display-5">
+                <i class="fas fa-shopping-cart text-primary"></i> Mi Carrito de Compras
+            </h1>
+            <p class="text-muted" th:if="${cantidadItems > 0}">
+                Tienes <strong th:text="${cantidadItems}">0</strong> producto(s) en tu carrito
+            </p>
+        </div>
+    </div>
+
+    <!-- Mensajes Flash -->
+    <div th:if="${success}" class="alert alert-success alert-dismissible fade show">
+        <i class="fas fa-check-circle"></i> <span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div th:if="${error}" class="alert alert-danger alert-dismissible fade show">
+        <i class="fas fa-exclamation-circle"></i> <span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div th:if="${info}" class="alert alert-info alert-dismissible fade show">
+        <i class="fas fa-info-circle"></i> <span th:text="${info}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- CARRITO VACÍO -->
+<div th:if="${#lists.isEmpty(items)}" class="text-center py-5">
+    <i class="fas fa-shopping-cart empty-cart-icon mb-4"></i>
+    <h3>Tu carrito está vacío</h3>
+    <p class="text-muted mb-4">¡Agrega productos para comenzar tu compra!</p>
+    <a th:href="@{/productos}" class="btn btn-lg" style="background-color: #7ac78e; border-color: #7ac78e; color: white;">
+        <i class="fas fa-shopping-bag"></i> Ir a Comprar
+    </a>
+</div>
+
+    <!-- CARRITO CON PRODUCTOS -->
+    <div th:unless="${#lists.isEmpty(items)}" class="row">
+        <!-- Lista de Productos -->
+        <div class="col-lg-8">
+            <!-- Botón Vaciar Carrito -->
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4><i class="fas fa-list"></i> Productos en el Carrito</h4>
+                <form th:action="@{/carrito/vaciar}" method="post"
+                      onsubmit="return confirm('¿Estás seguro de vaciar todo el carrito?')">
+                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                        <i class="fas fa-trash"></i> Vaciar Carrito
+                    </button>
+                </form>
+            </div>
+
+            <!-- Items del Carrito -->
+            <div class="cart-items-container">
+                <div th:each="item : ${items}" class="card cart-item-card mb-3">
+                    <div class="card-body">
+                        <div class="row align-items-center">
+                            <!-- Imagen del Producto -->
+                            <div class="col-md-2 text-center mb-3 mb-md-0">
+                                <img th:src="${item.imagenUrl}"
+                                     class="product-img-cart"
+                                     th:alt="${item.nombreProducto}">
+                            </div>
+
+                            <!-- Información del Producto -->
+                            <div class="col-md-4 mb-3 mb-md-0">
+                                <h5 class="mb-2" th:text="${item.nombreProducto}">Producto</h5>
+                                <p class="text-primary fw-bold mb-1">
+                                    S/. <span th:text="${#numbers.formatDecimal(item.precioUnitario, 1, 2)}">0.00</span>
+                                    <small class="text-muted">c/u</small>
+                                </p>
+                                <p class="text-muted small mb-0">
+                                    <i class="fas fa-box"></i>
+                                    Stock disponible: <span th:text="${item.stockDisponible}">0</span>
+                                </p>
+                            </div>
+
+                            <!-- Controles de Cantidad -->
+                            <div class="col-md-3 text-center mb-3 mb-md-0">
+                                <label class="form-label small text-muted">Cantidad</label>
+                                <div class="input-group quantity-control mx-auto">
+                                    <form th:action="@{/carrito/decrementar/{id}(id=${item.idCarrito})}"
+                                          method="post" style="display: inline;">
+                                        <button type="submit" class="btn btn-outline-secondary">
+                                            <i class="fas fa-minus"></i>
+                                        </button>
+                                    </form>
+
+                                    <input type="text"
+                                           class="form-control text-center"
+                                           th:value="${item.cantidad}"
+                                           readonly>
+
+                                    <form th:action="@{/carrito/incrementar/{id}(id=${item.idCarrito})}"
+                                          method="post" style="display: inline;">
+                                        <button type="submit" class="btn btn-outline-secondary">
+                                            <i class="fas fa-plus"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+
+                            <!-- Subtotal y Acciones -->
+                            <div class="col-md-3 text-center">
+                                <label class="form-label small text-muted">Subtotal</label>
+                                <h4 class="text-success mb-3">
+                                    S/. <span th:text="${#numbers.formatDecimal(item.subtotal, 1, 2)}">0.00</span>
+                                </h4>
+
+                                <form th:action="@{/carrito/eliminar/{id}(id=${item.idCarrito})}"
+                                      method="post"
+                                      onsubmit="return confirm('¿Eliminar este producto del carrito?')">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm w-100">
+                                        <i class="fas fa-trash"></i> Eliminar
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botón Seguir Comprando -->
+            <div class="text-center mt-4">
+                <a th:href="@{/productos}" class="btn btn-outline-primary" style="background-color: #7ac78e; border-color: #7ac78e; color: white;">
+                    <i class="fas fa-arrow-left" style="background-color: #7ac78e; border-color: #7ac78e; color: white;"></i> Seguir Comprando
+                </a>
+            </div>
+        </div>
+
+        <!-- Resumen del Pedido -->
+        <div class="col-lg-4">
+            <div class="card summary-card shadow-sm">
+                <div class="card-header text-white" style="background-color: #7ac78e; border-color: #7ac78e; color: white;">
+                    <h5 class="mb-0">
+                        <i class="fas fa-calculator" style="background-color: #7ac78e; border-color: #7ac78e; color: white;"></i> Resumen del Pedido
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <!-- Subtotal -->
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Subtotal:</span>
+                        <span class="fw-bold">
+                                S/. <span th:text="${#numbers.formatDecimal(total, 1, 2)}">0.00</span>
+                            </span>
+                    </div>
+
+                    <!-- Envío -->
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Envío:</span>
+                        <span class="text-success fw-bold">S/. 10.00</span>
+                    </div>
+
+                    <hr>
+
+                    <!-- Total -->
+                    <div class="d-flex justify-content-between mb-4">
+                        <h5>Total:</h5>
+                        <h5 class="text-primary">
+                            S/. <span th:text="${#numbers.formatDecimal(total + 10, 1, 2)}">0.00</span>
+                        </h5>
+                    </div>
+
+                    <!-- Botón Proceder al Pago -->
+                    <a th:href="@{/pedidos/checkout}" class="btn btn-success w-100 btn-lg mb-3">
+                        <i class="fas fa-credit-card"></i> Proceder al Pago
+                    </a>
+
+                    <!-- Información Adicional -->
+                    <div class="alert alert-info small mb-0">
+                        <i class="fas fa-info-circle"></i>
+                        <ul class="mb-0 ps-3 mt-2">
+                            <li>Envío en 3-5 días hábiles</li>
+                            <li>Pago 100% seguro</li>
+                            <li>Garantía de devolución</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Métodos de Pago Aceptados -->
+            <div class="card shadow-sm mt-3">
+                <div class="card-body text-center">
+                    <h6 class="text-muted mb-3">Métodos de Pago Aceptados</h6>
+                    <div class="d-flex justify-content-center gap-2 flex-wrap">
+                        <i class="fab fa-cc-visa fa-2x text-primary"></i>
+                        <i class="fab fa-cc-mastercard fa-2x text-danger"></i>
+                        <i class="fab fa-cc-paypal fa-2x text-info"></i>
+                        <i class="fas fa-money-bill-wave fa-2x text-success"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Incluir Footer -->
+<div th:replace="fragments/footer :: footer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
